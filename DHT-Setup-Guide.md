@@ -57,4 +57,6 @@ To launch multiple proxy nodes at once;
 `sh bin/dssh -cap -f proxy_nodes 'cd /path/to/synopsis-proxy-0.1/bin;nohup sh node_starter.sh proxy > /tmp/$HOSTNAME-proxy-node.log &'`  
 
 ## 5. Terminate a cluster
+Use the `kill_node.sh` script to terminate a node.
+
 `sh bin/dssh -cap -f host_names 'cd /path/to/synopsis-dht-0.1/bin; sh kill_node.sh'`
