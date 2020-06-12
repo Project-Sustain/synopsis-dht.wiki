@@ -11,3 +11,37 @@ Synopsis DHT uses [Apache Zookeeper](https://zookeeper.apache.org/) for membersh
 It is recommended to run an ensemble of Zookeeper to avoid single point of failures. Please follow the [official guide](https://zookeeper.apache.org/doc/r3.4.6/zookeeperStarted.html#sc_RunningReplicatedZooKeeper) on setting up a Zookeeper cluster. Based on our experience, cluster of 3 nodes is sufficient to manage a cluster of few hundred physical nodes.
 
 # 2. Configuring a storage node
+Extract the binary archive. Let's refer the resulting directory as the `synopsis-dht-0.x`. The configuration file, named `dht-node-config.yaml` is available in the `conf` directory of the `synopsis-dht-0.x` directory.
+
+Following is the list of key properties that need to be configured.
+
+| Property   |      Description      |
+|----------|-------------|
+| `ingestionServicePort` | Port where all gRPC services will be running |
+| `zkEnsemble` | List of Zookeeper servers  |
+|`storageDirs` | Storage directories and the maximum space allowed to be used in GB, provided as a YAML dictionary |
+|`rootJournalLoc` | Location used for storing the log of the Node Manager |
+|`memTableSize` | Maximum allowed size of a memory table |
+|`blockSize` | Maximum allowed size of a block within a SSTable |
+|`metadataStoreDir` | Directory used for storing the logs of the Entity Stores |
+
+# 3. Launching the DHT
+To launch a single node, use the following command.
+`cd synopsis-dht-0.x`  
+`sh bin/node_starter.sh`  
+
+However to launch multiple nodes at once, you can use the [`dssh`](https://github.com/malensek/dssh) utility. `dssh` utility script is included inside the `bin` directory. The list of machines can be provided using one of the several input formats supported by the script. In the following example, we provide the list of machines as a file - each machine name is separated by a newline. An example of a list of machines is given below.
+
+`lattice-1`  
+`lattice-2`  
+`lattice-3`  
+
+**Command:**
+`cd synopsis-dht-0.x`  
+`sh bin/dssh -cap -f dht_nodes 'cd ~/sustain/synopsis-dht-0.1/bin;nohup sh node_starter.sh > /tmp/$HOSTNAME-dht-node.log &'`  
+
+This will launch each node ignoring hangup signals when the ssh session is terminated. The logs will be written to a file in the `/tmp` directory. To read the log files, we can use the same utility.
+
+`./dssh -cap -f dht_nodes 'tail -f /tmp/$HOSTNAME-dht-node.log'`  
+
+# 4. Launching the proxy nodes
